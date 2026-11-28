@@ -42,3 +42,7 @@ Blade は変更せずにバックエンドを合わせる方針。実装時は�
 ## git 
 
 プッシュ時に作業ブランチを切ってPRを作る
+
+## 日本語化（バリデーション・認証メッセージ）について（基本）
+config/app.php の locale を ja にし、lang/ja/ にメッセージファイルを手動配置して行います。
+laravel-lang/lang などの laravel-lang/* 系パッケージ（composer require laravel-lang/...）は導入しないでください。
