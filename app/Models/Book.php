@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,37 @@ class Book extends Model
         'description',
         'image_url',
     ];
+
+    /**
+     * 一覧表示に必要な情報（ジャンル・平均評価）をまとめて読み込む
+     */
+    public function scopeWithListDetails(Builder $query): void
+    {
+        $query->with('genres')->withAvg('reviews', 'rating');
+    }
+
+    /**
+     * 登録の新しい順に並べる（登録日時が同じ場合は ID の大きい順）
+     */
+    public function scopeLatestFirst(Builder $query): void
+    {
+        $query->latest()->orderByDesc('id');
+    }
+
+    /**
+     * 詳細表示に必要な情報（ジャンル・レビュー・投稿者・いいね）をまとめて読み込む
+     *
+     * レビューは新しい順（投稿日時が同じ場合は ID の大きい順）に並べる。
+     */
+    public function loadDetails(): self
+    {
+        return $this->load([
+            'genres',
+            'reviews' => fn (HasMany $query) => $query->latest()->orderByDesc('id'),
+            'reviews.user',
+            'reviews.likedByUsers',
+        ]);
+    }
 
     /**
      * 書籍を登録したユーザー
