@@ -63,6 +63,21 @@ class Book extends Model
     }
 
     /**
+     * 書籍にレビューを投稿する
+     *
+     * user_id・book_id は $fillable に含めていないため、リレーション経由で設定する。
+     *
+     * @param  array{rating: int, comment: string}  $attributes
+     */
+    public function addReview(User $user, array $attributes): Review
+    {
+        $review = new Review($attributes);
+        $review->user()->associate($user);
+
+        return $this->reviews()->save($review);
+    }
+
+    /**
      * 書籍を登録したユーザー
      */
     public function user(): BelongsTo
