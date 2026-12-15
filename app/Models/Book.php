@@ -48,6 +48,20 @@ class Book extends Model
     }
 
     /**
+     * 平均評価の高い順に並べる（平均評価が同じ場合は ID の小さい順）
+     *
+     * レビューが1件もない書籍は対象外。平均評価（reviews_avg_rating）とレビュー件数（reviews_count）も読み込む。
+     */
+    public function scopeRankedByAverageRating(Builder $query): void
+    {
+        $query->has('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->orderByDesc('reviews_avg_rating')
+            ->orderBy('id');
+    }
+
+    /**
      * お気に入りに追加した新しい順に並べる（追加日時が同じ場合はお気に入りの ID の大きい順）
      *
      * User::favoriteBooks() のように favorites テーブルを結合したクエリで使う。
