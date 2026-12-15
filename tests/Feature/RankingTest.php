@@ -43,13 +43,32 @@ class RankingTest extends TestCase
             ->assertSeeInOrder(['4.50', '(2件のレビュー)', '4.5'], false);
     }
 
-    public function test_平均評価が同じ場合は登録の古い順に並ぶ(): void
+    public function test_平均評価が同じ場合はレビュー件数の多い順に並ぶ(): void
     {
-        $this->createBookWithRatings('先に登録した本', [4]);
-        $this->createBookWithRatings('後に登録した本', [5, 3]);
+        $this->createBookWithRatings('レビュー1件の本', [4]);
+        $this->createBookWithRatings('レビュー3件の本', [5, 3, 4]);
+        $this->createBookWithRatings('レビュー2件の本', [5, 3]);
+
+        $this->get(route('ranking.index'))
+            ->assertSeeInOrder(['レビュー3件の本', 'レビュー2件の本', 'レビュー1件の本']);
+    }
+
+    public function test_平均評価とレビュー件数が同じ場合は登録の古い順に並ぶ(): void
+    {
+        $this->createBookWithRatings('先に登録した本', [5, 3]);
+        $this->createBookWithRatings('後に登録した本', [4, 4]);
 
         $this->get(route('ranking.index'))
             ->assertSeeInOrder(['先に登録した本', '後に登録した本']);
+    }
+
+    public function test_平均評価が高ければレビュー件数が少なくても上位になる(): void
+    {
+        $this->createBookWithRatings('平均4でレビュー3件の本', [4, 4, 4]);
+        $this->createBookWithRatings('平均5でレビュー1件の本', [5]);
+
+        $this->get(route('ranking.index'))
+            ->assertSeeInOrder(['平均5でレビュー1件の本', '平均4でレビュー3件の本']);
     }
 
     public function test_レビューのない書籍は表示されない(): void

@@ -48,7 +48,7 @@ class Book extends Model
     }
 
     /**
-     * 平均評価の高い順に並べる（平均評価が同じ場合は ID の小さい順）
+     * 平均評価の高い順に並べる（平均評価が同じ場合はレビュー件数の多い順、それも同じ場合は ID の小さい順）
      *
      * レビューが1件もない書籍は対象外。平均評価（reviews_avg_rating）とレビュー件数（reviews_count）も読み込む。
      */
@@ -58,6 +58,7 @@ class Book extends Model
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->orderByDesc('reviews_avg_rating')
+            ->orderByDesc('reviews_count')
             ->orderBy('id');
     }
 
