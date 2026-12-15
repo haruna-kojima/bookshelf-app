@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -75,5 +76,20 @@ class User extends Authenticatable
     public function likedReviews(): BelongsToMany
     {
         return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
+    }
+
+    /**
+     * レビューへのいいねを付け外しする
+     *
+     * ボタンの連打などで同じいいねが同時に追加された場合は、unique 制約違反を無視する
+     * （先に追加された方が残るため、結果は「いいね済み」で変わらない）。
+     */
+    public function toggleReviewLike(Review $review): void
+    {
+        try {
+            $this->likedReviews()->toggle($review);
+        } catch (UniqueConstraintViolationException) {
+            // 既にいいね済みなので何もしない
+        }
     }
 }
