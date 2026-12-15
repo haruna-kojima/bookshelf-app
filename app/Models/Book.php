@@ -48,6 +48,16 @@ class Book extends Model
     }
 
     /**
+     * お気に入りに追加した新しい順に並べる（追加日時が同じ場合はお気に入りの ID の大きい順）
+     *
+     * User::favoriteBooks() のように favorites テーブルを結合したクエリで使う。
+     */
+    public function scopeLatestFavoritedFirst(Builder $query): void
+    {
+        $query->orderByDesc('favorites.created_at')->orderByDesc('favorites.id');
+    }
+
+    /**
      * 詳細表示に必要な情報（ジャンル・レビュー・投稿者・いいね）をまとめて読み込む
      *
      * レビューは新しい順（投稿日時が同じ場合は ID の大きい順）に並べる。

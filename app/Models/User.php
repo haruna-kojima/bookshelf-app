@@ -71,6 +71,21 @@ class User extends Authenticatable
     }
 
     /**
+     * 書籍のお気に入りを付け外しする
+     *
+     * ボタンの連打などで同じお気に入りが同時に追加された場合は、unique 制約違反を無視する
+     * （先に追加された方が残るため、結果は「お気に入り済み」で変わらない）。
+     */
+    public function toggleFavorite(Book $book): void
+    {
+        try {
+            $this->favoriteBooks()->toggle($book);
+        } catch (UniqueConstraintViolationException) {
+            // 既にお気に入り済みなので何もしない
+        }
+    }
+
+    /**
      * ユーザーが「いいね」したレビュー
      */
     public function likedReviews(): BelongsToMany
