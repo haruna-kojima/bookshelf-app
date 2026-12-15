@@ -53,7 +53,7 @@ class StoreBookRequest extends FormRequest
             'author.string' => '著者を入力してください',
             'author.max' => '著者名は255文字以内で入力してください',
             'isbn.required' => 'ISBNを入力してください',
-            'isbn.digits' => 'ISBNは13桁で入力してください',
+            'isbn.digits' => 'ISBNは13桁の数字で入力してください',
             'isbn.unique' => 'このISBNは登録済みです',
             'published_date.required' => '出版日を入力してください',
             'published_date.date_format' => '有効な日付形式で入力してください',
