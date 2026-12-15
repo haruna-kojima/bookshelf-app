@@ -41,10 +41,14 @@ class Book extends Model
 
     /**
      * 登録の新しい順に並べる（登録日時が同じ場合は ID の大きい順）
+     *
+     * Genre::books() のように中間テーブル（同名の id・created_at を持つ）を結合したクエリでも
+     * 列名が曖昧にならないよう、books テーブル名を付けて指定する。
      */
     public function scopeLatestFirst(Builder $query): void
     {
-        $query->latest()->orderByDesc('id');
+        $query->orderByDesc($query->qualifyColumn('created_at'))
+            ->orderByDesc($query->qualifyColumn('id'));
     }
 
     /**
