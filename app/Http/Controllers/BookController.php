@@ -73,10 +73,12 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍を更新する（本人確認は UpdateBookRequest の authorize で行う）
+     * 書籍を更新する（登録した本人のみ）
      */
     public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
+        $this->authorize('update', $book);
+
         $this->bookService->update($book, $request->validated());
 
         return redirect()->route('books.show', $book)->with('success', '書籍を更新しました');
