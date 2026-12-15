@@ -177,7 +177,7 @@ class BookCrudTest extends TestCase
         ]));
 
         $response->assertRedirect(route('books.show', $book));
-        $response->assertSessionHas('success', '書籍を更新しました');
+        $response->assertSessionHas('success', '書籍情報を更新しました');
         $book->refresh();
         $this->assertSame('更新後のタイトル', $book->title);
         $this->assertSame([$newGenre->id], $book->genres->pluck('id')->all());

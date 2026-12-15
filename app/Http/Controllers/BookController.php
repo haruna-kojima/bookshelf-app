@@ -81,7 +81,7 @@ class BookController extends Controller
 
         $this->bookService->update($book, $request->validated());
 
-        return redirect()->route('books.show', $book)->with('success', '書籍を更新しました');
+        return redirect()->route('books.show', $book)->with('success', '書籍情報を更新しました');
     }
 
     /**
