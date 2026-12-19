@@ -40,6 +40,38 @@ class Book extends Model
     }
 
     /**
+     * タイトルまたは著者にキーワードを含む書籍に絞り込む（キーワードが空なら絞り込まない）
+     *
+     * キーワード中の % や _ は、LIKE の特殊文字ではなく文字そのものとして検索する。
+     */
+    public function scopeSearchByKeyword(Builder $query, ?string $keyword): void
+    {
+        if ($keyword === null || $keyword === '') {
+            return;
+        }
+
+        $pattern = '%'.addcslashes($keyword, '\\%_').'%';
+
+        $query->where(function (Builder $query) use ($pattern) {
+            $query->where('title', 'like', $pattern)->orWhere('author', 'like', $pattern);
+        });
+    }
+
+    /**
+     * 指定したジャンルに属する書籍に絞り込む（ジャンルの指定がなければ絞り込まない）
+     *
+     * 存在しないジャンルを指定した場合はエラーにせず、該当なし（0件）になる。
+     */
+    public function scopeInGenre(Builder $query, int|string|null $genreId): void
+    {
+        if ($genreId === null) {
+            return;
+        }
+
+        $query->whereHas('genres', fn (Builder $query) => $query->whereKey($genreId));
+    }
+
+    /**
      * 登録の新しい順に並べる（登録日時が同じ場合は ID の大きい順）
      *
      * Genre::books() のように中間テーブル（同名の id・created_at を持つ）を結合したクエリでも
@@ -88,6 +120,30 @@ class Book extends Model
             'reviews' => fn (HasMany $query) => $query->latest()->orderByDesc('id'),
             'reviews.user',
             'reviews.likedByUsers',
+        ]);
+    }
+
+    /**
+     * API で返す基本情報（ジャンル・平均評価・レビュー件数）を読み込む
+     */
+    public function loadListDetails(): self
+    {
+        return $this->load('genres')
+            ->loadAvg('reviews', 'rating')
+            ->loadCount('reviews');
+    }
+
+    /**
+     * 書籍詳細API で返す情報（基本情報に加え、投稿者・いいね数つきのレビュー）を読み込む
+     *
+     * レビューは新しい順（投稿日時が同じ場合は ID の大きい順）に並べる。
+     */
+    public function loadApiDetails(): self
+    {
+        return $this->loadListDetails()->load([
+            'reviews' => fn (HasMany $query) => $query->latest()->orderByDesc('id')
+                ->with('user')
+                ->withCount('likedByUsers'),
         ]);
     }
 
