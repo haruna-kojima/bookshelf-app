@@ -77,4 +77,11 @@ class ReviewLikeTest extends TestCase
 
         $this->assertDatabaseCount('review_likes', 0);
     }
+
+    public function test_存在しないレビューへのいいねは404(): void
+    {
+        $this->actingAs($this->user)->post(route('reviews.like', 999))->assertNotFound();
+
+        $this->assertDatabaseCount('review_likes', 0);
+    }
 }

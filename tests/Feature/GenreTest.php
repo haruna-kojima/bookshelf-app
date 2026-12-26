@@ -179,6 +179,18 @@ class GenreTest extends TestCase
         $this->assertModelExists($genre);
     }
 
+    // ---------- 存在しないジャンル ----------
+
+    public function test_存在しないジャンルの詳細・編集・更新・削除は404(): void
+    {
+        $this->actingAs($this->user);
+
+        $this->get(route('genres.show', 999))->assertNotFound();
+        $this->get(route('genres.edit', 999))->assertNotFound();
+        $this->put(route('genres.update', 999), ['name' => '新しい名前'])->assertNotFound();
+        $this->delete(route('genres.destroy', 999))->assertNotFound();
+    }
+
     // ---------- 未ログイン ----------
 
     public function test_未ログインではジャンル管理の画面と操作にアクセスできない(): void
