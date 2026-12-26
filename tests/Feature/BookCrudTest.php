@@ -154,6 +154,16 @@ class BookCrudTest extends TestCase
         $this->assertDatabaseCount('books', 0);
     }
 
+    public function test_ゲストは書籍を更新・削除できない(): void
+    {
+        $book = Book::factory()->create(['title' => '元のタイトル']);
+
+        $this->put(route('books.update', $book), $this->validInput(['title' => '書き換え']))->assertRedirect(route('login'));
+        $this->delete(route('books.destroy', $book))->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('books', ['id' => $book->id, 'title' => '元のタイトル']);
+    }
+
     // ---------- 編集・更新 ----------
 
     public function test_本人は編集画面に既存の値が表示される(): void

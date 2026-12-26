@@ -147,4 +147,44 @@ class AuthTest extends TestCase
         $response->assertRedirect('/login');
         $this->assertGuest();
     }
+
+    public function test_未ログインでログアウトするとログイン画面へリダイレクトされる(): void
+    {
+        $this->post('/logout')->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
+    public function test_ログイン済みで会員登録を送信すると書籍一覧へリダイレクトされユーザーは作成されない(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/register', $this->validRegisterInput())->assertRedirect('/books');
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_ログイン済みでログインを送信すると書籍一覧へリダイレクトされ別のユーザーに切り替わらない(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create(['password' => Hash::make('password123')]);
+
+        $this->actingAs($user)
+            ->post('/login', ['email' => $otherUser->email, 'password' => 'password123'])
+            ->assertRedirect('/books');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_ログインが必要な画面から誘導されてログインすると元の画面へ戻る(): void
+    {
+        $user = User::factory()->create(['password' => Hash::make('password123')]);
+
+        $this->get(route('books.create'))->assertRedirect(route('login'));
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password123'])
+            ->assertRedirect(route('books.create'));
+        $this->assertAuthenticatedAs($user);
+    }
 }
