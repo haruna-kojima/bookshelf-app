@@ -200,6 +200,23 @@ class BookCrudTest extends TestCase
             ->assertSessionHasErrors(['isbn' => 'このISBNは登録済みです']);
     }
 
+    /**
+     * @param  array<string, mixed>  $override
+     */
+    #[DataProvider('invalidInputProvider')]
+    public function test_更新の入力エラー(array $override, string $field, string $message): void
+    {
+        $book = Book::factory()->for($this->user)->hasAttached($this->genre)->create(['title' => '元のタイトル']);
+
+        $response = $this->actingAs($this->user)
+            ->from(route('books.edit', $book))
+            ->put(route('books.update', $book), $this->validInput(['title' => '更新後のタイトル', ...$override]));
+
+        $response->assertRedirect(route('books.edit', $book));
+        $response->assertSessionHasErrors([$field => $message]);
+        $this->assertSame('元のタイトル', $book->refresh()->title);
+    }
+
     public function test_他人は編集画面を表示できない(): void
     {
         $book = Book::factory()->create();

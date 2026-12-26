@@ -184,6 +184,26 @@ class ReviewTest extends TestCase
         $this->assertModelExists($review);
     }
 
+    // ---------- 存在しないリソース ----------
+
+    public function test_存在しない書籍へのレビュー投稿は404(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('reviews.store', 999), ['rating' => 3, 'comment' => 'コメント'])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_存在しないレビューの編集・更新・削除は404(): void
+    {
+        $this->actingAs($this->user);
+
+        $this->get(route('reviews.edit', 999))->assertNotFound();
+        $this->put(route('reviews.update', 999), ['rating' => 3, 'comment' => 'コメント'])->assertNotFound();
+        $this->delete(route('reviews.destroy', 999))->assertNotFound();
+    }
+
     // ---------- 未ログイン ----------
 
     public function test_未ログインではレビューの投稿・編集・更新・削除ができない(): void

@@ -123,4 +123,11 @@ class FavoriteTest extends TestCase
 
         $this->assertDatabaseCount('favorites', 0);
     }
+
+    public function test_存在しない書籍のお気に入り登録は404(): void
+    {
+        $this->actingAs($this->user)->post(route('favorites.toggle', 999))->assertNotFound();
+
+        $this->assertDatabaseCount('favorites', 0);
+    }
 }
